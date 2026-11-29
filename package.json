@@ -1,0 +1,48 @@
+{
+  "name": "foliostudio",
+  "version": "1.0.0",
+  "description": "Local-first PDF, Document & Developer Toolkit — 30 tools, 100% client-side, zero upload.",
+  "main": "server.js",
+  "bin": {
+    "foliostudio": "bin/foliostudio.js"
+  },
+  "files": [
+    "bin",
+    "public",
+    "server.js",
+    "start.bat",
+    "start.sh",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "node bin/foliostudio.js",
+    "serve": "node server.js",
+    "stop": "node bin/foliostudio.js stop",
+    "status": "node bin/foliostudio.js status"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "keywords": [
+    "pdf",
+    "office-tools",
+    "developer-tools",
+    "ilovepdf-alternative",
+    "local-first",
+    "privacy",
+    "pwa",
+    "offline",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/farizabid/foliostudio.git"
+  },
+  "homepage": "https://github.com/farizabid/foliostudio#readme",
+  "bugs": {
+    "url": "https://github.com/farizabid/foliostudio/issues"
+  },
+  "author": "farizabid",
+  "license": "MIT"
+}

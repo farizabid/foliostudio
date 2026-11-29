@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FolioStudio — Ruang Kerja Dokumen Lokal</title>
+  <meta name="theme-color" content="#0F172A">
+  <meta name="description" content="FolioStudio — 30 alat PDF, administrasi & developer 100% client-side, zero upload. Local-first document toolkit.">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./favicon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <!-- Font lokal (100% offline, tanpa CDN) -->
+  <link rel="stylesheet" href="./vendor/fonts/inter.css">
+  <link rel="stylesheet" href="./vendor/fonts/jbmono.css">
+  <!-- Gaya modular (zero-build): token lalu komponen -->
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/main.css">
+</head>
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <a class="brand" onclick="switchView('dashboard')">
+        <div class="brand-mark">
+          <svg viewBox="0 0 64 64" fill="none" role="img" aria-label="FolioStudio">
+            <defs>
+              <linearGradient id="fs-a-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#18181B"/>
+                <stop offset="100%" stop-color="#09090B"/>
+              </linearGradient>
+              <linearGradient id="fs-a-accent" x1="18" y1="16" x2="48" y2="34" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#F43F5E"/>
+                <stop offset="100%" stop-color="#6366F1"/>
+              </linearGradient>
+            </defs>
+            <rect width="64" height="64" rx="16" fill="url(#fs-a-bg)"/>
+            <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.12" stroke-width="1.5"/>
+            <path d="M18 16H41L47 22V25H18V16Z" fill="url(#fs-a-accent)"/>
+            <path d="M18 28H39V36H27V48H18V28Z" fill="#FFFFFF"/>
+            <rect x="35" y="40" width="11" height="8" rx="2.5" fill="#FFFFFF" fill-opacity="0.22"/>
+          </svg>
+        </div>
+        <span class="brand-name">FolioStudio</span>
+        <span class="brand-divider"></span>
+        <span class="status-pill"><span class="status-dot"></span>100% Offline Lokal</span>
+      </a>
+      <div class="header-actions">
+        <div class="search-wrap">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input type="text" class="header-search" id="global-search" placeholder="Cari alat..." oninput="handleSearch(this.value)">
+          <span class="kbd">⌘K</span>
+        </div>
+        <button class="btn-cta" onclick="openTool('edit-pdf')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Edit PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="view-dashboard" class="workspace active">
+    <div class="dash">
+      <div class="hero-card">
+        <div class="hero-card-copy">
+          <span class="hero-eyebrow">Ruang Kerja Lokal</span>
+          <h1 class="hero-title">Ruang kerja dokumen lokal.</h1>
+          <p class="hero-sub">Olah berkas PDF, tanda tangan, dan administrasi kantor tanpa mengunggah data ke internet.</p>
+          <div class="trust-pills">
+            <span class="trust-pill"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Tanpa Upload Cloud</span>
+            <span class="trust-pill"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Tanpa Batas Kuota</span>
+            <span class="trust-pill"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>Bisa Jalan Tanpa Internet</span>
+          </div>
+        </div>
+        <div class="hero-dropzone" id="main-dropzone"
+             ondragover="event.preventDefault(); this.classList.add('drag-over')"
+             ondragleave="this.classList.remove('drag-over')"
+             ondrop="handleDrop(event)"
+             onclick="document.getElementById('quick-file').click()">
+          <div class="dropzone-glyph">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+            </svg>
+          </div>
+          <div class="dropzone-text">Tarik berkas ke sini<span>atau klik untuk memilih dari komputer</span></div>
+          <div class="format-chips"><span>PDF</span><span>JPG / PNG</span><span>TXT / DOC</span></div>
+          <input type="file" id="quick-file" class="hidden" onchange="handleQuickFile(this.files[0])">
+        </div>
+      </div>
+
+      <div class="filter-bar" id="filter-bar"></div>
+
+      <div class="section" data-section="pdf">
+        <div class="section-head">
+          <span class="section-title">PDF Operations</span>
+          <span class="section-count" id="count-pdf">13 Tools</span>
+        </div>
+        <div class="tool-grid" id="grid-pdf"></div>
+      </div>
+
+      <div class="section" data-section="office">
+        <div class="section-head">
+          <span class="section-title">Office &amp; Administration</span>
+          <span class="section-count" id="count-office">6 Tools</span>
+        </div>
+        <div class="tool-grid" id="grid-office"></div>
+      </div>
+
+      <div class="section" data-section="dev">
+        <div class="section-head">
+          <span class="section-title">Developer Tools</span>
+          <span class="section-count" id="count-dev">11 Tools</span>
+        </div>
+        <div class="dev-privacy-banner">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5.5c0 4.5-3 8-7 9.5-4-1.5-7-5-7-9.5V6l7-3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.5 12l1.7 1.8L15 10"/></svg>
+          Aman untuk Bearer Token, API Secret, Payload Produksi, &amp; Query SQL — 100% di memori browser.
+        </div>
+        <div class="tool-grid" id="grid-dev"></div>
+      </div>
+
+      <div class="dash-footer">
+        <p>Semua pemrosesan dilakukan di komputer Anda. Tidak ada data yang dikirim ke internet.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: SIGN PDF (Figma artboard 02) ===== -->
+  <div id="view-sign" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Tanda Tangan Dokumen</span>
+        <span class="crumb-file" id="sign-file-name">Kontrak_Kemitraan_2026.pdf</span>
+      </div>
+      <button class="btn-primary" onclick="signDownload()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+        Simpan &amp; Unduh
+      </button>
+    </div>
+    <div class="studio-body studio-body--sign">
+      <aside class="sign-rail" id="sign-rail" aria-label="Urutan halaman">
+        <div class="sign-rail-head">Halaman</div>
+        <div class="sign-thumbs" id="sign-thumbs"></div>
+      </aside>
+      <div class="studio">
+        <div class="page-nav">
+          <button onclick="signPrevPage()">←</button>
+          <span class="font-mono" id="sign-page-label">Hal 1 / 1</span>
+          <button onclick="signNextPage()">→</button>
+          <span class="divider"></span>
+          <span class="font-mono">100%</span>
+        </div>
+        <div class="studio-stage">
+          <div class="studio-paper" id="sign-paper">
+            <div class="studio-empty" id="sign-empty">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="t">Belum ada dokumen</div>
+              <div class="s">Pilih berkas PDF untuk mulai menandatangani</div>
+            </div>
+            <canvas id="sign-preview" class="hidden"></canvas>
+            <div id="sign-stamp-layer" class="hidden" style="position:absolute;inset:0;pointer-events:none;"></div>
+          </div>
+        </div>
+        <span class="studio-caption" id="sign-caption">A4 Portrait • 210 × 297 mm</span>
+      </div>
+      <div class="inspector">
+        <div class="inspector-top">
+          <div>
+            <div class="inspector-label" style="margin-bottom:8px;">Berkas Dokumen</div>
+            <label class="btn-outline" style="width:100%;cursor:pointer;">
+              Pilih Berkas PDF
+              <input type="file" accept="application/pdf" class="hidden" id="sign-file-input" onchange="loadSignFile(this.files[0])">
+            </label>
+          </div>
+          <div>
+            <div class="inspector-label" style="margin-bottom:8px;">Sumber Tanda Tangan</div>
+            <div class="segmented">
+              <button class="active" id="sign-src-draw" onclick="setSignSource('draw')">Gambar Langsung</button>
+              <button id="sign-src-upload" onclick="setSignSource('upload')">Unggah File</button>
+            </div>
+          </div>
+          <div id="sign-pane-draw">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+              <span class="inspector-label">Kanvas Tanda Tangan</span>
+              <button class="btn-ghost" onclick="clearSignPad()">Bersihkan</button>
+            </div>
+            <div class="draw-box">
+              <canvas id="sign-draw-canvas" width="320" height="150"></canvas>
+            </div>
+            <div style="margin-top:14px;">
+              <span class="inspector-label">Warna Tinta</span>
+              <div class="ink-dots" style="margin-top:8px;">
+                <button class="ink-dot active" style="background:#18181B" onclick="setSignInk('#18181B',this)"></button>
+                <button class="ink-dot" style="background:#1E3A8A" onclick="setSignInk('#1E3A8A',this)"></button>
+                <button class="ink-dot" style="background:#71717A" onclick="setSignInk('#71717A',this)"></button>
+              </div>
+            </div>
+          </div>
+          <div id="sign-pane-upload" class="hidden">
+            <div class="inspector-label" style="margin-bottom:8px;">Unggah Gambar Tanda Tangan</div>
+            <label class="btn-outline" style="width:100%;cursor:pointer;">
+              Pilih Gambar PNG
+              <input type="file" accept="image/png,image/jpeg" class="hidden" id="sign-upload-input" onchange="loadSignStamp(this.files[0])">
+            </label>
+            <div class="form-hint">Gunakan PNG transparan agar hasil lebih bersih.</div>
+          </div>
+        </div>
+        <button class="btn-outline" style="width:100%;" onclick="stampSignatureToDoc()">Tempelkan ke Halaman <span id="sign-stamp-page">1</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: RECEIPT (Figma artboard 03) ===== -->
+  <div id="view-receipt" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Generator Kwitansi</span>
+      </div>
+      <button class="btn-primary" onclick="window.print()">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        Cetak / Simpan PDF
+      </button>
+    </div>
+    <div class="receipt-body">
+      <div class="receipt-form">
+        <div class="form-group">
+          <label class="form-label">Nomor Kwitansi</label>
+          <input type="text" class="form-input mono" id="rec-in-no" value="KW/2026/XI/089" oninput="renderReceipt()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telah Diterima Dari</label>
+          <input type="text" class="form-input" id="rec-in-from" value="PT Nusantara Artha Sejahtera" oninput="renderReceipt()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Jumlah Nominal (Rp)</label>
+          <input type="number" class="form-input mono" id="rec-in-amount" value="8750000" oninput="renderReceipt()">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Uang Sejumlah (terbilang otomatis)</label>
+          <div class="panel-note" id="rec-in-words">—</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Untuk Pembayaran</label>
+          <textarea class="form-input" id="rec-in-desc" rows="2" oninput="renderReceipt()">Pengadaan perangkat operasional ruang kerja kuartal IV</textarea>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="form-group">
+            <label class="form-label">Kota</label>
+            <input type="text" class="form-input" id="rec-in-city" value="Jakarta" oninput="renderReceipt()">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Jabatan Penerima</label>
+            <input type="text" class="form-input" id="rec-in-signer" value="Bagian Keuangan" oninput="renderReceipt()">
+          </div>
+        </div>
+      </div>
+      <div class="receipt-preview-area">
+        <div class="receipt-paper">
+          <div class="receipt-head">
+            <div>
+              <h2>Kwitansi Pembayaran</h2>
+              <div class="no">No. <span id="rec-out-no">KW/2026/XI/089</span></div>
+            </div>
+            <span class="receipt-badge">Lunas</span>
+          </div>
+          <div>
+            <div class="receipt-row">
+              <span class="k">Telah diterima dari</span>
+              <span class="v" id="rec-out-from">PT Nusantara Artha Sejahtera</span>
+            </div>
+            <div class="receipt-row">
+              <span class="k">Uang sejumlah</span>
+              <span class="v italic" id="rec-out-words">Delapan Juta Tujuh Ratus Lima Puluh Ribu Rupiah</span>
+            </div>
+            <div class="receipt-row">
+              <span class="k">Untuk pembayaran</span>
+              <span class="v" id="rec-out-desc">Pengadaan perangkat operasional ruang kerja kuartal IV</span>
+            </div>
+          </div>
+          <div class="receipt-foot">
+            <div class="receipt-amount"><span id="rec-out-amount">Rp 8.750.000,-</span></div>
+            <div class="receipt-sign">
+              <div class="date" id="rec-out-city-date">Jakarta, 28 November 2026</div>
+              <div class="who" id="rec-out-signer">Bagian Keuangan</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: SHARED PDF TOOL ===== -->
+  <div id="view-pdf" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title" id="pdf-title">Alat PDF</span>
+        <span class="crumb-file" id="pdf-file-name"></span>
+      </div>
+      <button class="btn-primary" id="pdf-action-btn">Proses</button>
+    </div>
+    <div class="studio-body">
+      <div class="studio" id="pdf-studio">
+        <div class="page-nav">
+          <button onclick="pdfPrevPage()">←</button>
+          <span class="font-mono" id="pdf-page-label">Hal 1 / 1</span>
+          <button onclick="pdfNextPage()">→</button>
+          <span class="divider"></span>
+          <span class="font-mono">100%</span>
+        </div>
+        <div class="studio-stage">
+          <div class="studio-paper" id="pdf-paper">
+            <div class="studio-empty" id="pdf-empty">
+              <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              <div class="t">Belum ada dokumen</div>
+              <div class="s">Pilih berkas untuk mulai</div>
+            </div>
+            <canvas id="pdf-preview" class="hidden"></canvas>
+            <div id="pdf-extra" class="hidden" style="width:100%;"></div>
+          </div>
+        </div>
+        <span class="studio-caption" id="pdf-caption">A4 Portrait • 210 × 297 mm</span>
+      </div>
+      <div class="inspector" id="pdf-inspector"></div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: QR CODE ===== -->
+  <div id="view-qr" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">QR Code Studio</span>
+      </div>
+      <button class="btn-primary" onclick="downloadQr()">Unduh PNG</button>
+    </div>
+    <div class="ws-panel-wrap">
+      <div class="ws-grid-2">
+        <div class="panel">
+          <div class="form-group">
+            <label class="form-label">Tipe QR</label>
+            <div class="radio-row">
+              <label><input type="radio" name="qr-type" value="link" checked onchange="toggleQrFields()"> Tautan</label>
+              <label><input type="radio" name="qr-type" value="wa" onchange="toggleQrFields()"> WhatsApp</label>
+              <label><input type="radio" name="qr-type" value="wifi" onchange="toggleQrFields()"> Wi-Fi</label>
+            </div>
+          </div>
+          <div id="qr-fields-link">
+            <div class="form-group">
+              <label class="form-label">URL / Tautan</label>
+              <input type="text" class="form-input mono" id="qr-input-link" value="https://drive.google.com/drive/folders/berkas-2026" oninput="generateQrCode()">
+            </div>
+          </div>
+          <div id="qr-fields-wa" class="hidden">
+            <div class="form-group">
+              <label class="form-label">Nomor WhatsApp</label>
+              <input type="text" class="form-input mono" id="qr-wa-phone" placeholder="6281234567890" oninput="generateQrCode()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Template Pesan</label>
+              <input type="text" class="form-input" id="qr-wa-msg" value="Halo, saya ingin bertanya." oninput="generateQrCode()">
+            </div>
+          </div>
+          <div id="qr-fields-wifi" class="hidden">
+            <div class="form-group">
+              <label class="form-label">Nama Jaringan (SSID)</label>
+              <input type="text" class="form-input" id="qr-wifi-ssid" value="Office-WiFi" oninput="generateQrCode()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Kata Sandi</label>
+              <input type="text" class="form-input mono" id="qr-wifi-pass" placeholder="Kata sandi Wi-Fi" oninput="generateQrCode()">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Enkripsi</label>
+              <select class="form-input" id="qr-wifi-auth" onchange="generateQrCode()">
+                <option value="WPA">WPA / WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Tanpa Kata Sandi</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn-outline" style="width:100%;" onclick="generateQrCode()">Perbarui QR</button>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--canvas);min-height:340px;">
+          <div id="qr-result-box" style="padding:16px;background:#fff;border:1px solid var(--border-2);border-radius:12px;"></div>
+          <div id="qr-text-preview" class="font-mono" style="font-size:10px;color:var(--muted);margin-top:12px;max-width:260px;text-align:center;word-break:break-all;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: DIFF CHECKER ===== -->
+  <div id="view-diff" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Pembanding Naskah</span>
+      </div>
+      <button class="btn-primary" onclick="compareTexts()">Bandingkan</button>
+    </div>
+    <div class="ws-panel-wrap">
+      <div class="ws-grid-2">
+        <div class="panel">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Draf Awal</label>
+            <textarea class="form-input mono" id="diff-text-1" rows="8" style="font-size:12px;">Pihak Pertama wajib membayar uang kompensasi sebesar Rp 10.000.000 paling lambat tanggal 5 setiap bulan.</textarea>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Draf Revisi</label>
+            <textarea class="form-input mono" id="diff-text-2" rows="8" style="font-size:12px;">Pihak Pertama wajib mentransfer uang kompensasi sebesar Rp 12.500.000 paling lambat tanggal 10 setiap bulan kerja.</textarea>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px;">
+        <div class="inspector-label" style="margin-bottom:12px;">Hasil Analisis</div>
+        <div id="diff-result-box" style="padding:16px;border-radius:10px;background:var(--canvas);border:1px solid var(--border);font-size:13px;line-height:1.9;">
+          <span style="color:var(--muted);">Klik "Bandingkan" untuk melihat perbedaan.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: SIGNATURE STUDIO ===== -->
+  <div id="view-sig-studio" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Studio Tanda Tangan</span>
+      </div>
+      <button class="btn-primary" onclick="downloadStudioSig()">Unduh PNG</button>
+    </div>
+    <div class="ws-panel-wrap">
+      <div class="panel">
+        <div class="draw-box checkerboard" style="border-radius:10px;">
+          <canvas id="studio-sig-canvas" width="800" height="260"></canvas>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-top:16px;">
+          <div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;">
+            <div class="ink-dots">
+              <span class="inspector-label">Warna</span>
+              <button class="ink-dot active" style="background:#18181B" onclick="setStudioColor('#18181B',this)"></button>
+              <button class="ink-dot" style="background:#1E3A8A" onclick="setStudioColor('#1E3A8A',this)"></button>
+              <button class="ink-dot" style="background:#991B1B" onclick="setStudioColor('#991B1B',this)"></button>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span class="inspector-label">Tebal</span>
+              <input type="range" min="1" max="6" value="3" oninput="setStudioWidth(this.value)" style="width:100px;">
+            </div>
+          </div>
+          <button class="btn-ghost" onclick="clearStudioSig()">Bersihkan Kanvas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: IMAGE TOOLS ===== -->
+  <div id="view-img-tools" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Kompresor Foto</span>
+      </div>
+      <button class="btn-primary" onclick="processImageTool()">Kompres &amp; Simpan</button>
+    </div>
+    <div class="ws-panel-wrap">
+      <div class="ws-grid-2">
+        <div class="panel">
+          <div class="form-group">
+            <label class="form-label">Berkas Gambar</label>
+            <input type="file" accept="image/*" class="form-input" onchange="handleImgSelect(event)">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kualitas Kompresi</label>
+            <input type="range" id="img-quality-slider" min="0.1" max="1.0" step="0.05" value="0.75">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:4px;">
+              <span>Ukuran kecil</span><span>Kualitas tinggi</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Format Tujuan</label>
+            <select class="form-input" id="img-target-format">
+              <option value="image/jpeg">JPG / JPEG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WebP</option>
+            </select>
+          </div>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--canvas);min-height:260px;">
+          <img id="img-source-preview" class="hidden" style="max-height:200px;border-radius:8px;border:1px solid var(--border-2);" alt="Pratinjau">
+          <div id="img-source-info" class="font-mono" style="font-size:11px;color:var(--muted);margin-top:10px;">Belum ada gambar dipilih</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: TEXT TOOLS ===== -->
+  <div id="view-text-tools" class="workspace">
+    <div class="ws-subheader">
+      <div class="breadcrumb">
+        <button onclick="switchView('dashboard')">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          Beranda
+        </button>
+        <span class="sep">/</span>
+        <span class="crumb-title">Utilitas Teks</span>
+      </div>
+      <button class="btn-primary" onclick="copyAnalyzedText()">Salin Teks</button>
+    </div>
+    <div class="ws-panel-wrap">
+      <div class="panel">
+        <div class="form-group">
+          <label class="form-label">Masukkan Teks</label>
+          <textarea class="form-input" id="text-tool-input" rows="7" oninput="analyzeText()" placeholder="Tempelkan teks dari Word, email, atau sumber lain..."></textarea>
+        </div>
+        <div class="stat-grid" style="margin-bottom:16px;">
+          <div class="stat-card"><div class="stat-value" id="stat-words">0</div><div class="stat-label">Kata</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-chars">0</div><div class="stat-label">Karakter</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-chars-nospace">0</div><div class="stat-label">Tanpa Spasi</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-lines">0</div><div class="stat-label">Baris</div></div>
+          <div class="stat-card"><div class="stat-value" id="stat-readtime">~0 mnt</div><div class="stat-label">Baca</div></div>
+        </div>
+        <div class="chip-row">
+          <button class="chip" onclick="transformText('upper')">UPPERCASE</button>
+          <button class="chip" onclick="transformText('lower')">lowercase</button>
+          <button class="chip" onclick="transformText('title')">Title Case</button>
+          <button class="chip" onclick="transformText('clean-spaces')">Bersihkan Spasi</button>
+          <button class="chip" onclick="transformText('clean-lines')">Hapus Baris Kosong</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: EDIT PDF STUDIO (v2.0) ===== -->
+  <div id="view-edit-pdf" class="workspace">
+    <div class="edit-shell">
+      <!-- Studio Header -->
+      <div class="edit-header">
+        <div class="edit-header-left">
+          <button class="edit-back" onclick="editPdfGoHome()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Beranda
+          </button>
+          <span class="brand-mark" style="width:22px;height:22px;border-radius:6px;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" style="width:13px;height:13px;color:#fff;"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </span>
+          <span class="edit-file-name" id="edit-file-name">Belum ada berkas</span>
+          <span class="edit-file-meta" id="edit-file-meta"></span>
+        </div>
+        <div class="edit-header-center">
+          <button class="edit-ico-btn" id="edit-undo" onclick="editPdfUndo()" title="Undo (Ctrl+Z)">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg>
+          </button>
+          <button class="edit-ico-btn" id="edit-redo" onclick="editPdfRedo()" title="Redo (Ctrl+Shift+Z)">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3"/></svg>
+          </button>
+          <span class="edit-tool-sep"></span>
+          <button class="edit-ico-btn" onclick="editPdfZoom(-0.1)" title="Zoom keluar">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M5 12h14"/></svg>
+          </button>
+          <span class="edit-zoom-label" id="edit-zoom-label">100%</span>
+          <button class="edit-ico-btn" onclick="editPdfZoom(0.1)" title="Zoom masuk">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button class="edit-btn" onclick="editPdfFit()">Fit</button>
+        </div>
+        <div class="edit-header-right">
+          <label class="edit-btn" style="cursor:pointer;">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6M20 20v-6h-6M20 8V4h-6M4 16v4h6"/></svg>
+            Ganti File
+            <input type="file" accept="application/pdf" class="hidden" id="edit-file-input" onchange="loadEditPdfFile(this.files[0])">
+          </label>
+          <button class="edit-btn primary" id="edit-btn-export" onclick="exportEditedPdf()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Simpan &amp; Unduh PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Contextual Annotation Toolbar -->
+      <div class="edit-toolbar" id="edit-toolbar">
+        <button class="edit-tool active" data-tool="select"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4l7.5 15.5 2.2-6.3 6.3-2.2z"/></svg>Pilih<kbd>V</kbd></button>
+        <button class="edit-tool" data-tool="text"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7V5h16v2M9 19h6M12 5v14"/></svg>Teks<kbd>T</kbd></button>
+        <button class="edit-tool" data-tool="highlight"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M9 11l-4 4v3h3l4-4M14 6l4 4-6 6-4-4z M4 21h9"/></svg>Stabilo<kbd>H</kbd></button>
+        <button class="edit-tool" data-tool="draw"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>Coret<kbd>D</kbd></button>
+        <button class="edit-tool" data-tool="shape"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4h9v9H4zM21 16a5 5 0 11-10 0 5 5 0 0110 0z"/></svg>Bentuk<kbd>R</kbd></button>
+        <span class="edit-tool-sep"></span>
+        <button class="edit-tool danger" data-tool="redact"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5h14v14H5zM9 9l6 6M15 9l-6 6"/></svg>Sensor<kbd>X</kbd></button>
+        <button class="edit-tool" data-tool="image"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Gambar<kbd>I</kbd></button>
+        <button class="edit-tool" data-tool="stamp"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path stroke-linecap="round" stroke-linejoin="round" d="M5 21h14M6 17h12v-2.5H6zM9 14.5V9a3 3 0 116 0v5.5"/></svg>Stempel<kbd>S</kbd></button>
+      </div>
+
+      <!-- 3-Pane Body -->
+      <div class="edit-body">
+        <!-- Left: thumbnails -->
+        <aside class="edit-rail" id="edit-rail">
+          <div class="edit-rail-head"><span>Halaman</span><span class="edit-file-meta" id="edit-page-count">0</span></div>
+          <div class="edit-thumbs" id="edit-thumbs"></div>
+          <button class="edit-add-page" id="edit-add-page" onclick="editPdfAddBlankPage()">+ Sisip halaman kosong</button>
+        </aside>
+
+        <!-- Center: canvas stage -->
+        <main class="edit-stage" id="edit-stage">
+          <div class="edit-empty" id="edit-empty"
+               ondragover="event.preventDefault(); this.classList.add('drag-over')"
+               ondragleave="this.classList.remove('drag-over')"
+               ondrop="editPdfDrop(event)"
+               onclick="document.getElementById('edit-file-input').click()">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.4"><path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <div class="t">Pilih atau tarik berkas PDF</div>
+            <div class="s">mulai mengedit — tambah teks, stabilo, sensor, bentuk, gambar &amp; stempel. Semua diproses di komputer Anda.</div>
+          </div>
+          <div class="edit-stage-scroll hidden" id="edit-stage-scroll">
+            <div class="edit-stage-wrap tool-select" id="edit-stage-wrap">
+              <canvas id="edit-pdf-canvas"></canvas>
+              <canvas id="edit-annot-canvas"></canvas>
+              <textarea id="edit-text-inline" class="hidden" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="edit-pager hidden" id="edit-pager">
+            <button id="edit-prev" onclick="editPdfPage(-1)">&lsaquo;</button>
+            <span class="mono" id="edit-pager-label">Hal 1 / 1</span>
+            <button id="edit-next" onclick="editPdfPage(1)">&rsaquo;</button>
+          </div>
+          <button class="edit-pages-fab" id="edit-btn-pages" onclick="editPdfTogglePages()" aria-label="Urutkan halaman" title="Urutkan halaman">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+            Halaman
+          </button>
+        </main>
+
+        <!-- Right: inspector -->
+        <aside class="edit-inspector" id="edit-inspector">
+          <div class="edit-props" id="edit-props-panel"></div>
+          <div class="edit-layers">
+            <div class="edit-sec-title">Layer Anotasi</div>
+            <div id="edit-layers-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+          <div class="edit-export">
+            <div class="ttl">Opsi Export</div>
+            <label class="edit-check">
+              <input type="checkbox" id="edit-flatten" checked onchange="editPdfToggleFlatten(this.checked)">
+              <span>Flatten anotasi (permanen &amp; aman untuk sensor).</span>
+            </label>
+            <div class="edit-note" style="margin-top:10px;">Halaman tanpa anotasi tetap vektor. Dokumen tidak pernah dikirim ke internet.</div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== WORKSPACE: DEVELOPER TOOLS (v2.1) ===== -->
+  <div id="view-dev" class="workspace">
+    <div class="dev-shell">
+      <div class="dev-header">
+        <nav class="dev-crumbs" aria-label="Breadcrumb">
+          <button class="dev-back" onclick="switchView('dashboard')">
+            <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            Beranda
+          </button>
+          <span class="dev-crumb-sep" aria-hidden="true">/</span>
+          <span class="dev-crumb-root">Developer Tools</span>
+          <span class="dev-crumb-sep" aria-hidden="true">/</span>
+          <div class="dev-switch" id="dev-switch">
+            <button type="button" class="dev-switch-btn" id="dev-switch-btn"
+              aria-haspopup="listbox" aria-expanded="false" aria-controls="dev-menu"
+              onclick="devToggleMenu()" onkeydown="devSwitchKeydown(event)">
+              <span class="dev-tool-icon" id="dev-tool-icon"></span>
+              <span class="dev-switch-label">
+                <span class="dev-switch-name" id="dev-tool-title">Developer Tools</span>
+                <span class="dev-switch-tag" id="dev-tool-tag">LOCAL · ZERO UPLOAD</span>
+              </span>
+              <svg class="dev-switch-caret" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <div class="dev-menu hidden" id="dev-menu" role="listbox" aria-label="Pilih Developer Tool"></div>
+          </div>
+        </nav>
+        <span class="dev-secure">Token tidak dikirim ke server</span>
+        <div class="dev-actions">
+          <button class="dev-btn" id="dev-btn-sample" onclick="devLoadSample()">Muat Contoh</button>
+          <button class="dev-btn" id="dev-btn-clear" onclick="devClear()">Bersihkan</button>
+          <button class="dev-btn primary" id="dev-btn-copy" onclick="devCopyOutput()">Salin Output</button>
+        </div>
+      </div>
+      <div class="dev-body">
+        <main class="dev-stage" id="dev-stage"></main>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast">
+    <span class="toast-dot"></span>
+    <span id="toast-msg">Notifikasi</span>
+  </div>
+
+  <script src="./vendor/pdf-lib.min.js"></script>
+  <script src="./vendor/pdf.min.js"></script>
+  <script src="./vendor/qrcode.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./js/core/state.js"></script>
+  <script src="./js/core/navigation.js"></script>
+  <script src="./js/core/ui.js"></script>
+  <script src="./js/core/dropzone.js"></script>
+  <script src="./js/core/pdf-engine.js"></script>
+  <script src="./js/tools/office-tools.js"></script>
+  <script src="./js/tools/pdf-ops.js"></script>
+  <script src="./js/tools/sign-pdf.js"></script>
+  <script src="./js/core/init.js"></script>
+  <script src="./js/edit-pdf.js"></script>
+  <script src="./js/dev-tools.js"></script>
+  <script>
+    // Global error boundary ringan — tampilkan toast alih-alih gagal diam-diam.
+    window.addEventListener('unhandledrejection', function (e) {
+      console.warn('[FolioStudio] Unhandled promise rejection:', e.reason);
+      if (typeof showToast === 'function') showToast('Terjadi kendala tak terduga. Silakan coba lagi.', false);
+    });
+
+    // Service Worker (offline app shell). Gagal senyap bila tidak didukung.
+    // Auto-update: begitu SW baru mengambil alih, muat ulang sekali supaya
+    // pengguna selalu dapat kode terbaru tanpa harus hard-refresh manual.
+    if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+      var swRefreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (swRefreshing) return;
+        swRefreshing = true;
+        location.reload();
+      });
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          if (reg && reg.update) reg.update().catch(function () {});
+        }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

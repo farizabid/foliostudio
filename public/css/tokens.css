@@ -1,0 +1,29 @@
+/* FolioStudio MultiTools — Design Tokens
+ * Warna, tipografi, kategori ikon. Dimuat sebelum main.css.
+ */
+
+    :root {
+      /* ===== v2.0 tokens ===== */
+      --canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --studio: #ECEFF4;
+      --subtle: #F1F5F9;
+      --border: #E2E8F0;
+      --border-2: #E2E8F0;
+      --text: #0F172A;
+      --text-2: #475569;
+      --muted: #64748B;
+      --obsidian: #0F172A;
+      --obsidian-hover: #1E293B;
+      --success: #10B981;
+      --danger: #E11D48;
+      --focus-ring: rgba(15,23,42,0.18);
+
+      /* Kategori semantik (ikon duotone) */
+      --cat-organize: #E11D48; --cat-organize-bg: #FFF1F2; --cat-organize-brd: #FECDD3;
+      --cat-edit: #6366F1; --cat-edit-bg: #EEF2FF; --cat-edit-brd: #C7D2FE;
+      --cat-optimize: #10B981; --cat-optimize-bg: #ECFDF5; --cat-optimize-brd: #A7F3D0;
+      --cat-convert: #D97706; --cat-convert-bg: #FFFBEB; --cat-convert-brd: #FDE68A;
+      --cat-security: #334155; --cat-security-bg: #F1F5F9; --cat-security-brd: #CBD5E1;
+      --cat-office: #0284C7; --cat-office-bg: #F0F9FF; --cat-office-brd: #BAE6FD;
+    }
